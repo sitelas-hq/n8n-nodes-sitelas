@@ -1,0 +1,78 @@
+{
+  "name": "Add new or changed Google Sheets rows to your Sitelas website",
+  "nodes": [
+    {
+      "id": "b1",
+      "name": "New or changed row",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "event": "anyUpdate",
+        "options": {}
+      }
+    },
+    {
+      "id": "b2",
+      "name": "Add or update on the site",
+      "type": "n8n-nodes-sitelas.sitelas",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ],
+      "credentials": {
+        "sitelasApi": {
+          "id": "",
+          "name": "Sitelas account"
+        }
+      },
+      "parameters": {
+        "operation": "ask",
+        "siteId": "",
+        "instruction": "=This row was added or changed in my Google Sheet. Add it to the website as an item (a listing, product, menu item or team member, whichever the site has), or update the existing item with the same name or title. Use the row's own words. Row: {{ JSON.stringify(Object.fromEntries(Object.entries($json).filter(([k]) => k !== 'row_number'))) }}",
+        "publishAutomatically": false,
+        "options": {
+          "imageUrls": "={{ $json['Image URL'] || $json['Image'] || $json['Photo'] || '' }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "New or changed row": {
+      "main": [
+        [
+          {
+            "node": "Add or update on the site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,120 @@
+{
+  "name": "Add new 4–5★ Google reviews to your Sitelas website's testimonials",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "New Google review",
+      "type": "n8n-nodes-base.googleBusinessProfileTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "event": "reviewAdded",
+        "account": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "location": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      }
+    },
+    {
+      "id": "a2",
+      "name": "4–5 stars with a comment",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ ['FOUR','FIVE'].includes($json.starRating) && !!($json.comment || '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a3",
+      "name": "Add to testimonials",
+      "type": "n8n-nodes-sitelas.sitelas",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ],
+      "credentials": {
+        "sitelasApi": {
+          "id": "",
+          "name": "Sitelas account"
+        }
+      },
+      "parameters": {
+        "operation": "ask",
+        "siteId": "",
+        "instruction": "=Add this {{ $json.starRating === 'FIVE' ? 5 : 4 }}-star Google review by {{ $json.reviewer?.displayName || 'a Google reviewer' }} to the website's testimonials, in the reviewer's own words, without editing them. If there is no testimonials section yet, add one. Review: \"{{ ($json.comment || '').replace(/\\s*\\(Translated by Google\\)[\\s\\S]*$/, '').trim() }}\"",
+        "publishAutomatically": true,
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "New Google review": {
+      "main": [
+        [
+          {
+            "node": "4–5 stars with a comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4–5 stars with a comment": {
+      "main": [
+        [
+          {
+            "node": "Add to testimonials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

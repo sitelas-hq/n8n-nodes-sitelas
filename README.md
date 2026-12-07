@@ -29,6 +29,11 @@ A Sitelas API key (`stl_pat_…`): sitelas.com → Dashboard → Settings → AP
 keys. "Read & write" for the assistant; "Read only" is enough for the trigger.
 Sent as `Authorization: Bearer …` to `https://sitelas.com/api/v1` only.
 
+## Templates
+
+Ready-made workflows are in [`templates/`](templates/): new Google reviews into
+testimonials, and Google Sheets rows into site items.
+
 ## Develop
 
 ```bash
