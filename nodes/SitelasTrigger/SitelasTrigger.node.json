@@ -1,0 +1,10 @@
+{
+	"node": "n8n-nodes-sitelas.sitelasTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content", "Productivity"],
+	"resources": {
+		"credentialDocumentation": [{ "url": "https://sitelas.com/docs/agents#rest-api" }],
+		"primaryDocumentation": [{ "url": "https://sitelas.com/docs/agents#rest-api" }]
+	}
+}

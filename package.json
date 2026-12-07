@@ -1,0 +1,53 @@
+{
+  "name": "n8n-nodes-sitelas",
+  "version": "0.1.0",
+  "description": "Sitelas for n8n: change your website in plain words with the Sitelas assistant, and start a workflow when someone fills in a form on it.",
+  "license": "MIT",
+  "homepage": "https://github.com/sitelas-hq/n8n-nodes-sitelas#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sitelas-hq/n8n-nodes-sitelas.git"
+  },
+  "author": {
+    "name": "Sitelas",
+    "email": "contact@sitelas.com"
+  },
+  "keywords": [
+    "n8n-community-node-package",
+    "sitelas",
+    "website",
+    "website builder",
+    "ai"
+  ],
+  "scripts": {
+    "build": "n8n-node build",
+    "lint": "n8n-node lint",
+    "test": "n8n-node build && node --test test/*.test.mjs",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/SitelasApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Sitelas/Sitelas.node.js",
+      "dist/nodes/SitelasTrigger/SitelasTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.4.3",
+    "eslint": "9.39.1",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "release-it": "^21.1.0"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
