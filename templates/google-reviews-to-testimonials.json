@@ -84,8 +84,9 @@
         "operation": "ask",
         "siteId": "",
         "instruction": "=Add this {{ $json.starRating === 'FIVE' ? 5 : 4 }}-star Google review by {{ $json.reviewer?.displayName || 'a Google reviewer' }} to the website's testimonials, in the reviewer's own words, without editing them. If there is no testimonials section yet, add one. Review: \"{{ ($json.comment || '').replace(/\\s*\\(Translated by Google\\)[\\s\\S]*$/, '').trim() }}\"",
-        "publishAutomatically": true,
-        "options": {}
+        "options": {
+          "publishAutomatically": true
+        }
       }
     }
   ],

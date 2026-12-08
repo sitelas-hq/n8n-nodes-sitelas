@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-sitelas",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Sitelas for n8n: change your website in plain words with the Sitelas assistant, and start a workflow when someone fills in a form on it.",
   "license": "MIT",
   "homepage": "https://github.com/sitelas-hq/n8n-nodes-sitelas#readme",

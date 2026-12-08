@@ -87,15 +87,6 @@ export class Sitelas implements INodeType {
 				displayOptions: { show: { operation: ['ask'] } },
 			},
 			{
-				displayName: 'Publish Automatically',
-				name: 'publishAutomatically',
-				type: 'boolean',
-				default: false,
-				description:
-					'Whether a change to one page goes live right away (you get an email with an Undo link). Off: the change waits in your draft and you get an email with a Publish link. Risky changes always wait: a new link, phone number or email address, an embed, form or payment element, the header, footer or theme, a new or removed page. At most 10 a day per site, on a site that is already live.',
-				displayOptions: { show: { operation: ['ask'] } },
-			},
-			{
 				displayName: 'Options',
 				name: 'options',
 				type: 'collection',
@@ -112,6 +103,14 @@ export class Sitelas implements INodeType {
 							'Up to 5 public image links (starting with https) the assistant may use, separated by commas or new lines',
 					},
 					{
+						displayName: 'Publish Automatically',
+						name: 'publishAutomatically',
+						type: 'boolean',
+						default: false,
+						description:
+							'Whether a change to one page goes live right away (you get an email with an Undo link). Off: the change waits in your draft and you get an email with a Publish link. Risky changes always wait: a new link, phone number or email address, an embed, form or payment element, the header, footer or theme, a new or removed page. At most 10 a day per site, on a site that is already live.',
+					},
+					{
 						displayName: 'Wait for Result',
 						name: 'waitForResult',
 						type: 'boolean',
@@ -125,8 +124,7 @@ export class Sitelas implements INodeType {
 						type: 'number',
 						typeOptions: { minValue: 1, maxValue: 15 },
 						default: 10,
-						description:
-							'How long to wait before outputting a request that is still working',
+						description: 'How long to wait before outputting a request that is still working',
 					},
 				],
 			},
@@ -192,9 +190,9 @@ export class Sitelas implements INodeType {
 async function ask(this: IExecuteFunctions, i: number): Promise<IDataObject> {
 	const siteId = String(this.getNodeParameter('siteId', i)).trim();
 	const instruction = String(this.getNodeParameter('instruction', i)).trim();
-	const publish = this.getNodeParameter('publishAutomatically', i, false) as boolean;
 	const options = this.getNodeParameter('options', i, {}) as {
 		imageUrls?: string;
+		publishAutomatically?: boolean;
 		waitForResult?: boolean;
 		maxWaitMinutes?: number;
 	};
@@ -214,13 +212,12 @@ async function ask(this: IExecuteFunctions, i: number): Promise<IDataObject> {
 			this.getWorkflowDataProxy(i).$runIndex
 		}-${i}`,
 	};
-	if (publish) body.auto_publish = true;
+	if (options.publishAutomatically === true) body.auto_publish = true;
 	const images = imageUrlsFrom(options.imageUrls);
 	if (images.length) body.image_urls = images;
 
-	let task = await sitelasRequest.call(this, 'POST', `/sites/${encodeURIComponent(siteId)}/assistant`, {
-		body,
-	});
+	const path = `/sites/${encodeURIComponent(siteId)}/assistant`;
+	let task = await sitelasRequest.call(this, 'POST', path, { body });
 	if (options.waitForResult === false) return task;
 
 	const minutes = Math.min(15, Math.max(1, options.maxWaitMinutes ?? 10));
