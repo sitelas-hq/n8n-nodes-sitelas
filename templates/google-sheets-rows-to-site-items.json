@@ -51,9 +51,9 @@
         "operation": "ask",
         "siteId": "",
         "instruction": "=This row was added or changed in my Google Sheet. Add it to the website as an item (a listing, product, menu item or team member, whichever the site has), or update the existing item with the same name or title. Use the row's own words. Row: {{ JSON.stringify(Object.fromEntries(Object.entries($json).filter(([k]) => k !== 'row_number'))) }}",
-        "publishAutomatically": false,
         "options": {
-          "imageUrls": "={{ $json['Image URL'] || $json['Image'] || $json['Photo'] || '' }}"
+          "imageUrls": "={{ $json['Image URL'] || $json['Image'] || $json['Photo'] || '' }}",
+          "publishAutomatically": false
         }
       }
     }

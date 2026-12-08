@@ -50,13 +50,22 @@ export class SitelasTrigger implements INodeType {
 					'The website whose form submissions start this workflow. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 			},
 			{
-				displayName: 'Form Type',
-				name: 'formType',
-				type: 'string',
-				default: '',
-				placeholder: 'contact',
-				description:
-					'Only this kind of form, e.g. contact, quote or booking. Leave empty for every form on the site.',
+				displayName: 'Filters',
+				name: 'filters',
+				type: 'collection',
+				placeholder: 'Add filter',
+				default: {},
+				options: [
+					{
+						displayName: 'Form Type',
+						name: 'formType',
+						type: 'string',
+						default: '',
+						placeholder: 'contact',
+						description:
+							'Only this kind of form, e.g. contact, quote or booking. Leave out for every form on the site.',
+					},
+				],
 			},
 		],
 	};
@@ -65,7 +74,8 @@ export class SitelasTrigger implements INodeType {
 
 	async poll(this: IPollFunctions): Promise<INodeExecutionData[][] | null> {
 		const siteId = String(this.getNodeParameter('siteId')).trim();
-		const formType = String(this.getNodeParameter('formType', '')).trim();
+		const filters = this.getNodeParameter('filters', {}) as { formType?: string };
+		const formType = String(filters.formType ?? '').trim();
 		const qs: IDataObject = { limit: POLL_LIMIT };
 		if (formType) qs.form_type = formType;
 

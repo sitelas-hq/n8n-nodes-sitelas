@@ -23,7 +23,13 @@ function context({ params, answer, items = [{ json: {} }], mode = 'trigger', sta
 		getInputData: () => items,
 		getNodeParameter: (name, _i, fallback) =>
 			name in params ? params[name] : typeof _i === 'object' || _i === undefined ? _i : fallback,
-		getNode: () => ({ id: 'node-7', name: 'Sitelas', type: 'sitelas', typeVersion: 1, parameters: {} }),
+		getNode: () => ({
+			id: 'node-7',
+			name: 'Sitelas',
+			type: 'sitelas',
+			typeVersion: 1,
+			parameters: {},
+		}),
 		getWorkflowDataProxy: () => ({ $runIndex: 2 }),
 		getExecutionId: () => 'exec-42',
 		continueOnFail: () => params.__continueOnFail === true,
@@ -49,11 +55,14 @@ test('Ask sends a background request with a stable id, then reads it until it fi
 			operation: 'ask',
 			siteId: SITE,
 			instruction: '  Add this review  ',
-			publishAutomatically: false,
 			options: { imageUrls: 'https://a.example/1.jpg, https://a.example/2.jpg' },
 		},
 		answer: (req, n) =>
-			req.method === 'POST' ? task('working') : n < 3 ? task('working') : task('completed', { reply: 'Done.' }),
+			req.method === 'POST'
+				? task('working')
+				: n < 3
+					? task('working')
+					: task('completed', { reply: 'Done.' }),
 	});
 	const [[out]] = await new Sitelas().execute.call(ctx);
 	const post = ctx.calls[0];
@@ -77,8 +86,7 @@ test('Ask with Publish Automatically and no waiting returns the working request 
 			operation: 'ask',
 			siteId: SITE,
 			instruction: 'x',
-			publishAutomatically: true,
-			options: { waitForResult: false },
+			options: { publishAutomatically: true, waitForResult: false },
 		},
 		answer: () => task('working'),
 	});
@@ -91,7 +99,10 @@ test('Ask with Publish Automatically and no waiting returns the working request 
 test('a refused request is an error, or an item with the reason under Continue On Fail', async () => {
 	const params = { operation: 'get', requestId: 't-1' };
 	const answer = () => task('refused', { reply: 'You are out of AI credits.' });
-	await assert.rejects(new Sitelas().execute.call(context({ params, answer })), /out of AI credits/);
+	await assert.rejects(
+		new Sitelas().execute.call(context({ params, answer })),
+		/out of AI credits/,
+	);
 	const [[out]] = await new Sitelas().execute.call(
 		context({ params: { ...params, __continueOnFail: true }, answer }),
 	);
@@ -130,14 +141,17 @@ test('the trigger remembers what is there, then emits only new submissions, olde
 	const staticData = {};
 	let rows = [{ id: 's2' }, { id: 's1' }];
 	const make = () =>
-		context({ params: { siteId: SITE, formType: '' }, answer: () => rows, staticData });
+		context({ params: { siteId: SITE, filters: {} }, answer: () => rows, staticData });
 	const trigger = new SitelasTrigger();
 	assert.equal(await trigger.poll.call(make()), null, 'first poll replays nothing');
 	assert.equal(await trigger.poll.call(make()), null, 'nothing new');
 	rows = [{ id: 's4' }, { id: 's3' }, { id: 's2' }, { id: 's1' }];
 	const ctx = make();
 	const [out] = await trigger.poll.call(ctx);
-	assert.deepEqual(out.map((o) => o.json.id), ['s3', 's4']);
+	assert.deepEqual(
+		out.map((o) => o.json.id),
+		['s3', 's4'],
+	);
 	assert.equal(ctx.calls[0].url, `https://sitelas.com/api/v1/sites/${SITE}/submissions`);
 	assert.deepEqual(ctx.calls[0].qs, { limit: 100 });
 	assert.equal(await trigger.poll.call(make()), null, 'never twice');
@@ -148,7 +162,11 @@ test('changing the form type starts afresh instead of replaying', async () => {
 	const rows = [{ id: 's1' }];
 	const trigger = new SitelasTrigger();
 	const at = (formType) =>
-		context({ params: { siteId: SITE, formType }, answer: () => rows, staticData });
+		context({
+			params: { siteId: SITE, filters: formType ? { formType } : {} },
+			answer: () => rows,
+			staticData,
+		});
 	await trigger.poll.call(at(''));
 	const ctx = at('quote');
 	assert.equal(await trigger.poll.call(ctx), null);
@@ -157,12 +175,42 @@ test('changing the form type starts afresh instead of replaying', async () => {
 
 test('a manual run returns the newest submission', async () => {
 	const ctx = context({
-		params: { siteId: SITE, formType: '' },
+		params: { siteId: SITE, filters: {} },
 		answer: () => [{ id: 's2' }, { id: 's1' }],
 		mode: 'manual',
 	});
 	const [out] = await new SitelasTrigger().poll.call(ctx);
-	assert.deepEqual(out.map((o) => o.json.id), ['s2']);
+	assert.deepEqual(
+		out.map((o) => o.json.id),
+		['s2'],
+	);
+});
+
+test('optional parameters live in collections, not at the top level', () => {
+	const top = (node) => node.description.properties.map((p) => p.name);
+	assert.deepEqual(top(new Sitelas()), [
+		'operation',
+		'siteId',
+		'instruction',
+		'options',
+		'requestId',
+	]);
+	assert.deepEqual(top(new SitelasTrigger()), ['siteId', 'filters']);
+	const options = new Sitelas().description.properties.find((p) => p.name === 'options');
+	assert.ok(options.options.some((o) => o.name === 'publishAutomatically'));
+});
+
+test('the workflow templates use the same parameter shape', async () => {
+	for (const f of [
+		'google-reviews-to-testimonials.json',
+		'google-sheets-rows-to-site-items.json',
+	]) {
+		const wf = JSON.parse(await readFile(new URL(`../templates/${f}`, import.meta.url), 'utf8'));
+		for (const n of wf.nodes) {
+			assert.equal(n.parameters?.publishAutomatically, undefined, f);
+			assert.equal(n.parameters?.formType, undefined, f);
+		}
+	}
 });
 
 test('the credential sends a Bearer key to sitelas.com only, and is tested on /me', () => {
